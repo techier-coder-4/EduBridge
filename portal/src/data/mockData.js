@@ -55,6 +55,7 @@ export const initialSessions = [
     subject: "Physics",
     date: "2026-04-05",
     time: "14:00",
+    place: "Online Meeting Room A",
     status: "scheduled"
   },
   {
@@ -64,6 +65,7 @@ export const initialSessions = [
     subject: "Calculus",
     date: "2026-04-06",
     time: "15:30",
+    place: "Library Room 3",
     status: "reschedule_requested",
     rescheduleReason: "Family emergency"
   }

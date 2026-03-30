@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, BookOpen, AlertTriangle, CheckCircle, FileText } from 'lucide-react';
+import { Calendar, Clock, BookOpen, AlertTriangle, CheckCircle, FileText, MapPin, Users } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
+import { useNavigate } from 'react-router-dom';
 
 const SessionCard = ({ session, studentName, variant = "dashboard" }) => {
-  const { handleReschedule, addStudentReport } = usePortal();
+  const { students, handleReschedule, addStudentReport } = usePortal();
+  const navigate = useNavigate();
   const [isReporting, setIsReporting] = useState(false);
   const [reportText, setReportText] = useState('');
+  const [showStudents, setShowStudents] = useState(false);
 
   const isReschedule = session.status === 'reschedule_requested';
+  const student = students.find(s => s.id === session.student_id);
 
   const handleSubmitReport = () => {
     if (reportText.trim()) {
@@ -17,17 +21,19 @@ const SessionCard = ({ session, studentName, variant = "dashboard" }) => {
   };
 
   return (
-    <div className="glass-card flex-between" style={{ borderLeft: isReschedule ? '4px solid var(--accent)' : '4px solid var(--primary)', marginBottom: '1rem' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+    <div className="glass-card flex-between" style={{ borderLeft: isReschedule ? '4px solid var(--accent)' : '4px solid var(--primary)', marginBottom: '1rem', alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
         <h4 style={{ margin: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          {studentName} 
+          {variant === 'dashboard' ? 'Scheduled Class' : studentName} 
           {isReschedule && <span className="tag warning"><AlertTriangle size={12}/> Reschedule Requested</span>}
         </h4>
         
-        <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+        <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.9rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
           <span className="flex-center gap-2"><BookOpen size={16}/> {session.subject}</span>
           <span className="flex-center gap-2"><Calendar size={16}/> {session.date}</span>
           <span className="flex-center gap-2"><Clock size={16}/> {session.time}</span>
+          {session.place && <span className="flex-center gap-2"><MapPin size={16}/> {session.place}</span>}
+          {student && <span className="flex-center gap-2"><Users size={16}/> {student.class}</span>}
         </div>
 
         {isReschedule && (
@@ -35,9 +41,19 @@ const SessionCard = ({ session, studentName, variant = "dashboard" }) => {
             Reason: {session.rescheduleReason}
           </p>
         )}
+
+        {showStudents && (
+          <div className="animate-fade-in" style={{ marginTop: '1rem', background: '#F9FAFB', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <p style={{ margin: 0, fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.5rem', color: 'var(--primary)' }}>Enrolled Students</p>
+            <button className="btn btn-secondary" style={{ width: '100%', display: 'flex', justifyContent: 'space-between', padding: '0.75rem 1rem' }} onClick={() => navigate(`/student/${student.id}`)}>
+              <span>{studentName}</span>
+              <span style={{ fontSize: '0.8rem' }}>View Profile &rarr;</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      <div style={{ flexShrink: 0, minWidth: '150px', textAlign: 'right' }}>
+      <div style={{ flexShrink: 0, minWidth: '150px', textAlign: 'right', marginLeft: '1.5rem' }}>
         {isReschedule ? (
           <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
             <button className="btn" style={{ background: '#D1FAE5', color: 'var(--secondary)' }} onClick={() => handleReschedule(session.id, 'approve')}>Approve</button>
@@ -58,8 +74,8 @@ const SessionCard = ({ session, studentName, variant = "dashboard" }) => {
             <FileText size={16}/> Submit Report
           </button>
         ) : (
-          <button className="btn btn-secondary" onClick={() => alert(`Joining Virtual Classroom for ${session.subject}...`)}>
-            Join Meeting
+          <button className="btn btn-primary" onClick={() => setShowStudents(!showStudents)}>
+            {showStudents ? 'Hide Details' : 'Continue'}
           </button>
         )}
       </div>
